@@ -4,7 +4,7 @@ macro_rules! should_panic_test {
         #[unsafe(no_mangle)]
         pub extern "C" fn _start() -> ! {
             rust_os::serial_print!("{}...\t", core::any::type_name_of_val(&$test_fn));
-            rust_os::init();
+            rust_os::init(rust_os::LogLevel::Quiet);
 
             $test_fn();
 
@@ -28,7 +28,7 @@ macro_rules! should_run_test {
         #[unsafe(no_mangle)]
         pub extern "C" fn _start() -> ! {
             rust_os::serial_print!("{}...\t", core::any::type_name_of_val(&$test_fn));
-            rust_os::init();
+            rust_os::init(rust_os::LogLevel::Quiet);
 
             $test_fn();
 

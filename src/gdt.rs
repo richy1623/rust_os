@@ -43,7 +43,7 @@ pub static GLOBAL_DESCRIPTOR_TABLE: Lazy<GlobalDescriptorTableAccessor> = Lazy::
     }
 });
 
-pub fn init() {
+pub fn init(log_level: crate::LogLevel) {
     use x86_64::instructions::segmentation::{CS, Segment};
     use x86_64::instructions::tables::load_tss;
 
@@ -51,5 +51,8 @@ pub fn init() {
     unsafe {
         CS::set_reg(GLOBAL_DESCRIPTOR_TABLE.code_selector);
         load_tss(GLOBAL_DESCRIPTOR_TABLE.tss_selector);
+    }
+    if log_level == crate::LogLevel::Verbose {
+        crate::println!("[ ok ] GDT & TSS loaded (double-fault IST)");
     }
 }

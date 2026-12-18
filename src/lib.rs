@@ -11,15 +11,21 @@ pub mod qemu_exit;
 pub mod serial;
 pub mod vga_buffer;
 
-pub fn init() {
-    gdt::init();
-    interupt::init();
-    unsafe {
-        interupt::pic::PROGRAMMABLE_INTERRUPT_CONTROLLER
-            .lock()
-            .initialize()
-    };
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum LogLevel {
+    Quiet,
+    Verbose,
+}
+
+pub fn init(log_level: LogLevel) {
+    vga_buffer::init(log_level);
+    gdt::init(log_level);
+    interupt::init(log_level);
+    interupt::pic::init(log_level);
     x86_64::instructions::interrupts::enable();
+    if log_level == LogLevel::Verbose {
+        println!("[ ok ] Hardware interrupts enabled");
+    }
 }
 
 pub fn hlt_loop() -> ! {
@@ -64,7 +70,7 @@ pub fn test_panic_handler(info: &PanicInfo) -> ! {
 #[cfg(test)]
 #[unsafe(no_mangle)]
 pub extern "C" fn _start() -> ! {
-    init();
+    init(LogLevel::Quiet);
     test_main();
 
     hlt_loop();

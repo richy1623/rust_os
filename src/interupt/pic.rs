@@ -6,10 +6,19 @@ use x86_64::{
     structures::idt::{InterruptDescriptorTable, InterruptStackFrame},
 };
 
-use crate::print;
+use crate::{print, println};
 
 pub const PIC_1_OFFSET: u8 = 32;
 pub const PIC_2_OFFSET: u8 = PIC_1_OFFSET + 8;
+
+pub fn init(log_level: crate::LogLevel) {
+    unsafe {
+        PROGRAMMABLE_INTERRUPT_CONTROLLER.lock().initialize();
+    }
+    if log_level == crate::LogLevel::Verbose {
+        println!("[ ok ] 8259 PIC initialized (timer & PS/2 keyboard IRQs)");
+    }
+}
 
 const DATA_PORT_ADDRESS: u16 = 0x60;
 
@@ -56,6 +65,15 @@ pub extern "x86-interrupt" fn keyboard_interrupt_handler(_stack_frame: Interrupt
         if let Some(key) = keyboard.process_keyevent(key_event) {
             match key {
                 pc_keyboard::DecodedKey::Unicode(character) => print!("{}", character),
+                pc_keyboard::DecodedKey::RawKey(
+                    pc_keyboard::KeyCode::LShift
+                    | pc_keyboard::KeyCode::RShift
+                    | pc_keyboard::KeyCode::LControl
+                    | pc_keyboard::KeyCode::RControl
+                    | pc_keyboard::KeyCode::LAlt
+                    | pc_keyboard::KeyCode::RAltGr
+                    | pc_keyboard::KeyCode::CapsLock,
+                ) => {}
                 pc_keyboard::DecodedKey::RawKey(key) => print!("{:?}", key),
             }
         }

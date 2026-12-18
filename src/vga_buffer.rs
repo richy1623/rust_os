@@ -10,6 +10,17 @@ pub static VGA_WRITER: Lazy<Mutex<VgaWriter>> = Lazy::new(|| {
     )))
 });
 
+pub fn init(log_level: crate::LogLevel) {
+    Lazy::force(&VGA_WRITER);
+    if log_level == crate::LogLevel::Verbose {
+        crate::println!(
+            "[ ok ] VGA text buffer initialized ({}x{})",
+            BUFFER_WIDTH,
+            BUFFER_HEIGHT
+        );
+    }
+}
+
 /// The standard color palette in VGA text mode.
 #[allow(dead_code)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

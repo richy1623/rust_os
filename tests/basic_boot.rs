@@ -15,7 +15,7 @@ fn test_println() {
 #[cfg(test)]
 #[unsafe(no_mangle)]
 pub extern "C" fn _start() -> ! {
-    rust_os::init();
+    rust_os::init(rust_os::LogLevel::Quiet);
     test_main();
     rust_os::hlt_loop();
 }

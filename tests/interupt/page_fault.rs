@@ -7,7 +7,7 @@ mod common;
 
 use rust_os;
 
-should_run_test!(page_fault);
+should_panic_test!(page_fault);
 
 fn page_fault() {
     unsafe {

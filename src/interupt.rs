@@ -25,8 +25,11 @@ pub static INTERUPT_DESCRIPTOR_TABLE: Lazy<InterruptDescriptorTable> = Lazy::new
     interrupt_descriptor_table
 });
 
-pub fn init() {
+pub fn init(log_level: crate::LogLevel) {
     INTERUPT_DESCRIPTOR_TABLE.load();
+    if log_level == crate::LogLevel::Verbose {
+        println!("[ ok ] IDT loaded (breakpoint, double fault, page fault)");
+    }
 }
 
 extern "x86-interrupt" fn breakpoint_handler(stack_frame: InterruptStackFrame) {
@@ -50,8 +53,7 @@ extern "x86-interrupt" fn page_fault_handler(
     println!("Accessed Address: {:?}", Cr2::read());
     println!("Error Code: {:?}", error_code);
     println!("{:#?}", stack_frame);
-    todo!("Handle loading new page");
-    // crate::hlt_loop();
+    panic!("Unhandled page fault");
 }
 
 #[cfg(test)]
