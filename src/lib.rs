@@ -7,6 +7,7 @@
 
 pub mod gdt;
 pub mod interupt;
+pub mod memory;
 pub mod qemu_exit;
 pub mod serial;
 pub mod vga_buffer;
@@ -30,6 +31,11 @@ pub fn hlt_loop() -> ! {
 
 use core::ops::Fn;
 use core::panic::PanicInfo;
+
+#[cfg(test)]
+use bootloader::BootInfo;
+#[cfg(test)]
+use bootloader::entry_point;
 
 pub trait Testable {
     fn run(&self) -> ();
@@ -62,8 +68,10 @@ pub fn test_panic_handler(info: &PanicInfo) -> ! {
 }
 
 #[cfg(test)]
-#[unsafe(no_mangle)]
-pub extern "C" fn _start() -> ! {
+entry_point!(test_main_entry);
+
+#[cfg(test)]
+pub fn test_main_entry(_boot_info: &'static BootInfo) -> ! {
     init();
     test_main();
 
